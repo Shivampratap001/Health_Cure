@@ -11,15 +11,18 @@ class MaternalHealthDashboard:
 
     def fetch_data(self):
         try:
-            response = requests.get(self.api_endpoint)
+            response = requests.get(self.api_endpoint, timeout=10)
             if response.status_code == 200:
                 data = pd.read_csv(StringIO(response.text))
                 return data
             else:
-                st.error(f"Failed to fetch data. Status code: {response.status_code}")
+                st.warning(f"Failed to fetch data. Status code: {response.status_code}")
                 return None
+        except requests.exceptions.Timeout:
+            st.warning("API request timed out. Using cached data or limited functionality.")
+            return None
         except requests.exceptions.RequestException as e:
-            st.error(f"Error during API request: {e}")
+            st.warning(f"Error during API request: {str(e)[:100]}")
             return None
 
     def drop_all_india(self, df):
